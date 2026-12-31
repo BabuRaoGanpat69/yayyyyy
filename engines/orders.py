@@ -8,6 +8,7 @@ def save(doc, action, *, submit=True):
         core.submit(doc)
     else:
         doc.insert()
+    # Write history now, but defer the realtime message until Frappe commits.
     audit.record(doc, action)
     events.emit(doc, action)
     return doc
@@ -20,6 +21,7 @@ def place(company, customer, delivery_date, cart, price_list, *, discount=0):
         doc = selling.order(company, customer, delivery_date, rows)
         doc.selling_price_list = price_list
         doc.currency = "INR"
+        # The quote already applied the percentage discount. Avoid applying pricing rules again.
         doc.ignore_pricing_rule = 1
         doc.set_missing_values()
         tax.preview(doc)
@@ -30,6 +32,7 @@ def advance(name, action):
     with atomic():
         if action not in ("cancel", "deliver", "invoice"):
             raise ValueError("Unknown action")
+        # Lock this order while checking its state. This does not deduplicate requests.
         doc = auth.load("Sales Order", name, "cancel" if action == "cancel" else "read", lock=True)
         if doc.docstatus != 1 or doc.status in ("Closed", "On Hold", "Completed"):
             raise ValueError("Order is not active")

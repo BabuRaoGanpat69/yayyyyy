@@ -21,6 +21,7 @@ def quote(cart, customer, price_list, *, discount=0):
         qty = positive(count)
         ctx = frappe._dict(price_list=prices.name, uom=item.stock_uom,
                            customer=customer.name, transaction_date=frappe.utils.nowdate())
+        # The default lookup returns one candidate. A different pack size may also fit.
         matches = get_item_price(ctx, item.item_code)
         if not matches:
             raise ValueError(f"No price for {code}")
@@ -28,7 +29,9 @@ def quote(cart, customer, price_list, *, discount=0):
         if price.packing_unit and qty % positive(price.packing_unit):
             raise ValueError("Quantity is not a whole pack")
         base = positive(matches[0].price_list_rate)
+        # Round the discounted unit rate to paise before ERPNext calculates line totals.
         rate = (base * (100-pct) / 100).quantize(Decimal(".01"), rounding=ROUND_HALF_UP)
+        # Callers must bound quantities before conversion to the float fields used here.
         rows.append(dict(item_code=item.item_code, qty=float(qty), uom=item.stock_uom,
                          price_list_rate=float(base), rate=float(positive(rate)),
                          discount_percentage=float(pct)))
