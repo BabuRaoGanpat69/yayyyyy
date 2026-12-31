@@ -5,8 +5,7 @@ It uses Python 3.11+ and the standard library. No API, database server, browser
 or payment account is required. For real documents, skip to [ERPNext](#erpnext).
 
 Use the **erp-reliability** branch. If you downloaded the ZIP, extract it and
-open a terminal in the directory containing `demo.py`. Skip the GitHub login
-and clone steps. All examples use the repository root unless stated otherwise.
+open a terminal in the directory containing `demo.py`. Skip the clone step. All examples use the repository root unless stated otherwise.
 
 ## Arch Linux with Wayland
 
@@ -16,15 +15,13 @@ in the terminal. Leave Wayland, DISPLAY and graphics driver settings unchanged.
 Install the tools if missing. The first command also upgrades your Arch system.
 
 ```bash
-sudo pacman -Syu --needed python git github-cli
+sudo pacman -Syu --needed python git
 ```
 
-Clone the private repository with an authorized GitHub account.
+Clone the public project. No GitHub account is needed.
 
 ```bash
 cd "$HOME"
-gh auth login --web --git-protocol https
-gh auth setup-git
 git clone --branch erp-reliability https://github.com/BabuRaoGanpat69/yayyyyy.git
 cd yayyyyy
 ```
@@ -50,16 +47,13 @@ Install any missing tools using WinGet. Reopen PowerShell after installation.
 ```powershell
 winget install --exact --id Python.Python.3.14
 winget install --exact --id Git.Git
-winget install --exact --id GitHub.cli
 ```
 
-Clone using your GitHub account. If you are using the ZIP, open the extracted
+Clone the public project. If you are using the ZIP, open the extracted
 project directory in PowerShell instead.
 
 ```powershell
 Set-Location $HOME
-gh auth login --web --git-protocol https
-gh auth setup-git
 git clone --branch erp-reliability https://github.com/BabuRaoGanpat69/yayyyyy.git
 Set-Location yayyyyy
 ```
@@ -233,5 +227,5 @@ git pull --ff-only
 ```
 
 If Python changes after a system upgrade, recreate the local virtual environment.
-For private repository errors, check `gh auth status` and repository access.
+If demo.py is missing, check that `git branch --show-current` prints erp-reliability.
 For `No module named frappe`, use the Bench console for site operations.

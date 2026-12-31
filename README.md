@@ -1,5 +1,13 @@
 # yayyyyy
 
+## New to the project?
+
+**[Start here — how everything works](BEGINNERS.md)**
+
+Price a café order, read the Python one step at a time, then follow a real
+order through delivery, invoicing and payment. Includes diagrams, exercises
+and a map of every engine.
+
 ## Run locally
 
 [Arch Linux with Wayland](RUN.md#arch-linux-with-wayland) · [Windows PowerShell](RUN.md#windows-powershell) · [ERPNext and WSL](RUN.md#erpnext)
