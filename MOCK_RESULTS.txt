@@ -36,6 +36,20 @@ test_replay_and_conflict (test_platform.Platform.test_replay_and_conflict) ... o
 test_reused_reference (test_platform.Platform.test_reused_reference) ... ok
 test_split_allocation (test_platform.Platform.test_split_allocation) ... ok
 test_unavailable_prices (test_platform.Platform.test_unavailable_prices) ... ok
+test_boundary_values (test_reliability.PricingTests.test_boundary_values) ... ok
+test_early_exit_after_full_quote (test_reliability.PricingTests.test_early_exit_after_full_quote) ... ok
+test_randomized_decimal_parity (test_reliability.PricingTests.test_randomized_decimal_parity) ... ok
+test_batch_statement_count (test_reliability.QueueTests.test_batch_statement_count) ... ok
+test_competing_payloads (test_reliability.QueueTests.test_competing_payloads) ... ok
+test_empty_batch (test_reliability.QueueTests.test_empty_batch) ... ok
+test_invalid_batch (test_reliability.QueueTests.test_invalid_batch) ... ok
+test_multiworker_dispatch (test_reliability.QueueTests.test_multiworker_dispatch) ... ok
+test_partial_failure_redelivers_same_ids (test_reliability.QueueTests.test_partial_failure_redelivers_same_ids) ... ok
+test_replay_preserves_original_result (test_reliability.QueueTests.test_replay_preserves_original_result) ... ok
+test_server_parameter_binding (test_reliability.QueueTests.test_server_parameter_binding) ... ok
+test_upgrade_existing_site (test_reliability.QueueTests.test_upgrade_existing_site) ... ok
+test_concurrent_reservation (test_server_db.ServerDB.test_concurrent_reservation) ... skipped 'Set YAY_TEST_DATABASE for disposable database tests'
+test_rollback_and_dispatch (test_server_db.ServerDB.test_rollback_and_dispatch) ... skipped 'Set YAY_TEST_DATABASE for disposable database tests'
 test_basket (test_source.SourceTests.test_basket) ... ok
 test_outstanding (test_source.SourceTests.test_outstanding) ... ok
 test_concurrent_retry (test_storage.Storage.test_concurrent_retry) ... ok
@@ -45,6 +59,6 @@ test_retry_event (test_storage.Storage.test_retry_event) ... ok
 test_rollback (test_storage.Storage.test_rollback) ... ok
 
 ----------------------------------------------------------------------
-Ran 45 tests in 0.284s
+Ran 59 tests in 0.392s
 
-OK
+OK (skipped=2)

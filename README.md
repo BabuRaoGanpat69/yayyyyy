@@ -66,6 +66,7 @@ Independent writers outside this service must coordinate separately. A local rol
 reverse a provider capture. Reconcile failures before retrying.
 
 ## Tests
+See [benchmarks, database tests and index upgrade notes](PERFORMANCE.md).
 
 Run `python benchmark.py --requests 2000 --workers 24` for a disposable SQLite
 retry benchmark using [mock menu data](restaurant.json). It measures local storage
