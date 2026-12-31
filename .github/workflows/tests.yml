@@ -19,3 +19,42 @@ jobs:
       - run: python -m unittest discover -v
       - run: python benchmark.py --requests 250 --workers 8
       - run: python -m pip wheel --no-deps -w dist .
+  storage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: runner
+          POSTGRES_PASSWORD: disposable-ci
+          POSTGRES_DB: yay_ci
+        ports:
+          - 15432:5432
+        options: >-
+          --health-cmd "pg_isready -U runner -d yay_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 15
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: yay_ci
+          MARIADB_USER: runner
+          MARIADB_PASSWORD: disposable-ci
+          MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+        ports:
+          - 13306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 15
+    env:
+      YAY_TEST_PASSWORD: disposable-ci
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: python -m pip install 'psycopg[binary]>=3.3,<4' 'PyMySQL>=1.1.1,<2'
+      - run: YAY_TEST_DATABASE=postgres python -m unittest -v test_server_db
+      - run: YAY_TEST_DATABASE=mariadb python -m unittest -v test_server_db
