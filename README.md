@@ -3,6 +3,16 @@
 15 server-side modules for ERPNext 17.0.0-dev. The eight services below extend
 the seven document adapters. Use only from trusted Frappe backend code.
 
+## Architecture
+
+[Read the architecture guide](ARCHITECTURE.md) for the module map, order and
+payment sequences, transaction boundaries, and known limitations.
+
+Start with [orders.place](engines/orders.py) to trace a submitted sale.
+Use [selling.order](engines/selling.py) when you need an unsaved draft.
+The supplied ERPNext 17 development snapshot requires Python 3.14+ and Frappe 17.
+The package metadata alone does not enforce those runtime requirements.
+
 ## Cafe order example
 
 Run in a Frappe write request or background job. Supply your own master names
