@@ -1,5 +1,62 @@
 # yayyyyy
 
+15 server-side modules for ERPNext 17.0.0-dev. The eight services below extend
+the seven document adapters. Use only from trusted Frappe backend code.
+
+## Cafe order example
+
+Run in a Frappe write request or background job. Supply your own master names
+and delivery date. Each line marked "separate request" starts a new unit of work.
+
+```python
+from engines import catalog, orders, audit
+menu = catalog.browse("Beverages")
+order = orders.place("Cafe", "Student", delivery_date, {"TEA": 3}, "Retail")
+# In a separate request, using the saved order name
+delivery = orders.advance(order.name, "deliver")
+# In a separate request
+invoice = orders.advance(order.name, "invoice")
+history = audit.history("Sales Order", order.name)
+```
+
+| Module | Responsibility and limits |
+|---|---|
+| auth | Requires a signed-in Frappe session and checks DocType and document access. No separate login store. |
+| catalog | Pages through enabled saleable items and variants. Availability requires a separate warehouse check. |
+| pricing | Reads current customer or fallback Item Prices for INR stock units. Accepts one trusted percentage discount. No coupon stacking or pricing rules. |
+| orders | Places and submits orders, maps deliveries and invoices, cancels active orders. ERPNext enforces linked document constraints. |
+| payments | Records a full captured INR Sales Invoice payment via the configured default account. No gateway calls, refunds or partial payments built in. |
+| transactions | Uses the current Frappe transaction, rolls back the whole request on failure and leaves success commit to Frappe. No nested calls. |
+| events | Best-effort yayyyyy_change realtime notification to the actor after commit. No durable queue. |
+| audit | Writes timeline comments in the same transaction. History shows up to 100 matching comments. Comments are editable, not a tamper-proof ledger. |
+
+## Integration boundaries
+
+Never expose these functions directly as guest endpoints. Set company, customer,
+price list and discount server-side. Validate cart sizes and units in your API.
+The original seven adapters remain available directly and do not automatically
+run these new services.
+
+Call `payments.settle(invoice_name, reference, verify)` from a trusted job.
+Supply your own server function that looks up the payment with the provider,
+checks the merchant and immutable invoice binding, and returns
+`payments.Capture(reference, invoice, company, "INR", amount, date, "captured")`
+with amount in rupees. Never construct this object from browser claims.
+The service locks the invoice and checks outstanding balance and submitted
+references. This is not a database-wide unique reference constraint. Add one
+before enabling concurrent independent payment writers. A local rollback cannot
+reverse a provider capture. Reconcile failures before retrying.
+
+## Tests
+
+Run `python -m unittest -v` for mock tests, or
+`ERPNEXT_ROOT=/path/to/erpnext-develop python -m unittest -v` to additionally
+execute selected tax and outstanding methods from a trusted uploaded source tree.
+See MOCK_RESULTS.txt. Live site permissions, database locking, ledger effects,
+gateway settlement and realtime delivery still require staging tests.
+
+## Original adapters
+
 Seven server-side Python adapters for the supplied ERPNext 17.0.0-dev snapshot.
 Requires an initialized Frappe site with matching ERPNext installed. The controllers,
 database, permissions and posting rules stay in ERPNext. No standalone database or HTTP routes.
