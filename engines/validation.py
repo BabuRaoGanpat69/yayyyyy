@@ -18,8 +18,11 @@ def identifier(value):
 
 
 def positive(value, *, zero=False):
+    # Bounded integers fit exactly in both Decimal and binary64.
+    if type(value) is int and (0 if zero else 1) <= value <= MAX_VALUE:
+        return Decimal(value)
     try:
-        amount = Decimal(str(value))
+        amount = value if type(value) is Decimal else Decimal(str(value))
     except (InvalidOperation, ValueError) as exc:
         raise InvalidInput("Invalid number") from exc
     if (not amount.is_finite() or amount < 0 or (not zero and not amount)
