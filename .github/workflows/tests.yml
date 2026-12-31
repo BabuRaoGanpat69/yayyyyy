@@ -58,3 +58,41 @@ jobs:
       - run: python -m pip install 'psycopg[binary]>=3.3,<4' 'PyMySQL>=1.1.1,<2'
       - run: YAY_TEST_DATABASE=postgres python -m unittest -v test_server_db
       - run: YAY_TEST_DATABASE=mariadb python -m unittest -v test_server_db
+  windows-demo:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - name: Check PowerShell demo and local tests
+        shell: pwsh
+        run: |
+          python -m venv --without-pip .venv
+          .\.venv\Scripts\python.exe demo.py --menu
+          if ($LASTEXITCODE -ne 0) { throw "Menu failed" }
+          $plain = .\.venv\Scripts\python.exe demo.py
+          if ($plain[-1] -ne "Subtotal before tax: INR 600.00") { throw "Unexpected subtotal" }
+          $sale = .\.venv\Scripts\python.exe demo.py --tea 6 --discount 10
+          if ($sale[-1] -ne "Subtotal before tax: INR 702.00") { throw "Unexpected discount" }
+          .\.venv\Scripts\python.exe -m unittest discover -v
+  arch-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    container: archlinux:base
+    steps:
+      - run: pacman -Syu --noconfirm --needed python git github-cli
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check Arch terminal demo and local tests
+        shell: bash
+        run: |
+          python -m venv --without-pip .venv
+          .venv/bin/python demo.py --menu
+          .venv/bin/python demo.py | grep -Fx "Subtotal before tax: INR 600.00"
+          .venv/bin/python demo.py --tea 6 --discount 10 | grep -Fx "Subtotal before tax: INR 702.00"
+          .venv/bin/python -m unittest discover -v
