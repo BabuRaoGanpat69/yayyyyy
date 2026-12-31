@@ -1,0 +1,18 @@
+from .core import draft, positive
+
+
+def move(company, item, qty, *, source=None, target=None, rate=None):
+    if source == target:
+        raise ValueError("Specify at least one warehouse and distinct endpoints")
+    purpose = "Material Transfer" if source and target else (
+        "Material Issue" if source else "Material Receipt")
+    row = dict(item_code=item, qty=positive(qty), s_warehouse=source, t_warehouse=target)
+    if not source:
+        if not target or rate is None:
+            raise ValueError("Receipt requires warehouse and rate")
+        row.update(basic_rate=positive(rate), set_basic_rate_manually=1)
+    elif rate is not None:
+        raise ValueError("Outgoing stock uses ledger valuation")
+    doc = draft("Stock Entry", company=company, purpose=purpose, items=[row])
+    doc.set_stock_entry_type()
+    return doc
