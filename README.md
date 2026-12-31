@@ -3,6 +3,13 @@
 15 server-side modules for ERPNext 17.0.0-dev. The eight services below extend
 the seven document adapters. Use only from trusted Frappe backend code.
 
+## Upgrade to 0.2.0
+
+**Before writes**, follow the [database setup](docs/database.md) and supply a
+stable request ID for each checkout. Review the [Python API](docs/api.md),
+[engine reference](docs/engines/README.md) and [changelog](CHANGELOG.md).
+The new tables live in the same site database. Run the outbox worker separately.
+
 ## Architecture
 
 [Read the architecture guide](ARCHITECTURE.md) for the module map, order and
@@ -21,7 +28,8 @@ and delivery date. Each line marked "separate request" starts a new unit of work
 ```python
 from engines import catalog, orders, audit
 menu = catalog.browse("Beverages")
-order = orders.place("Cafe", "Student", delivery_date, {"TEA": 3}, "Retail")
+order = orders.place("Cafe", "Student", delivery_date, {"TEA": 3}, "Retail",
+                     request_id="checkout-001")  # reuse only for this purchase
 # In a separate request, using the saved order name
 delivery = orders.advance(order.name, "deliver")
 # In a separate request
@@ -37,7 +45,7 @@ history = audit.history("Sales Order", order.name)
 | orders | Places and submits orders, maps deliveries and invoices, cancels active orders. ERPNext enforces linked document constraints. |
 | payments | Records a full captured INR Sales Invoice payment via the configured default account. No gateway calls, refunds or partial payments built in. |
 | transactions | Uses the current Frappe transaction, rolls back the whole request on failure and leaves success commit to Frappe. No nested calls. |
-| events | Best-effort yayyyyy_change realtime notification to the actor after commit. No durable queue. |
+| events | Best-effort yayyyyy_change realtime notification to the actor after commit. A separate SQL outbox supports worker retries. |
 | audit | Writes timeline comments in the same transaction. History shows up to 100 matching comments. Comments are editable, not a tamper-proof ledger. |
 
 ## Integration boundaries
@@ -53,11 +61,16 @@ checks the merchant and immutable invoice binding, and returns
 `payments.Capture(reference, invoice, company, "INR", amount, date, "captured")`
 with amount in rupees. Never construct this object from browser claims.
 The service locks the invoice and checks outstanding balance and submitted
-references. This is not a database-wide unique reference constraint. Add one
-before enabling concurrent independent payment writers. A local rollback cannot
+references. It reserves the company and provider reference in the request table.
+Independent writers outside this service must coordinate separately. A local rollback cannot
 reverse a provider capture. Reconcile failures before retrying.
 
 ## Tests
+
+Run `python benchmark.py --requests 2000 --workers 24` for a disposable SQLite
+retry benchmark using [mock menu data](restaurant.json). It measures local storage
+and quoting only. The CI workflow checks Python 3.11 and 3.14 without Frappe.
+
 
 Run `python -m unittest -v` for mock tests, or
 `ERPNEXT_ROOT=/path/to/erpnext-develop python -m unittest -v` to additionally

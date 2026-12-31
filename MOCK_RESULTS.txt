@@ -18,21 +18,33 @@ test_stock_rows (test_mock_workflows.Workflows.test_stock_rows) ... ok
 test_tender (test_mock_workflows.Workflows.test_tender) ... ok
 test_audit_failure (test_platform.Platform.test_audit_failure) ... ok
 test_bad_capture (test_platform.Platform.test_bad_capture) ... ok
+test_batch (test_platform.Platform.test_batch) ... ok
 test_cancel (test_platform.Platform.test_cancel) ... ok
 test_catalog (test_platform.Platform.test_catalog) ... ok
 test_closed (test_platform.Platform.test_closed) ... ok
+test_delivery_guard (test_platform.Platform.test_delivery_guard) ... ok
 test_denied (test_platform.Platform.test_denied) ... ok
 test_discount (test_platform.Platform.test_discount) ... ok
+test_fallback (test_platform.Platform.test_fallback) ... ok
 test_guest (test_platform.Platform.test_guest) ... ok
+test_invalid_allocation (test_platform.Platform.test_invalid_allocation) ... ok
 test_nested (test_platform.Platform.test_nested) ... ok
 test_no_price (test_platform.Platform.test_no_price) ... ok
 test_order_audit_and_event (test_platform.Platform.test_order_audit_and_event) ... ok
 test_payment (test_platform.Platform.test_payment) ... ok
+test_replay_and_conflict (test_platform.Platform.test_replay_and_conflict) ... ok
 test_reused_reference (test_platform.Platform.test_reused_reference) ... ok
+test_split_allocation (test_platform.Platform.test_split_allocation) ... ok
+test_unavailable_prices (test_platform.Platform.test_unavailable_prices) ... ok
 test_basket (test_source.SourceTests.test_basket) ... ok
 test_outstanding (test_source.SourceTests.test_outstanding) ... ok
+test_concurrent_retry (test_storage.Storage.test_concurrent_retry) ... ok
+test_limits (test_storage.Storage.test_limits) ... ok
+test_menu (test_storage.Storage.test_menu) ... ok
+test_retry_event (test_storage.Storage.test_retry_event) ... ok
+test_rollback (test_storage.Storage.test_rollback) ... ok
 
 ----------------------------------------------------------------------
-Ran 33 tests in 0.102s
+Ran 45 tests in 0.260s
 
 OK

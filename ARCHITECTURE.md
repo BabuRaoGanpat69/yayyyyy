@@ -21,6 +21,11 @@ flowchart TD
     Caller --> Direct[Direct draft adapters]
     Pay --> Accounting[accounting]
     Pay -->|save| Orders
+    Orders --> Requests[SQL request keys]
+    Pay --> Requests
+    Requests --> DB
+    History --> Outbox[SQL outbox]
+    Outbox --> DB
     Orders --> Quote[pricing]
     Quote --> Catalog[catalog]
     Orders --> Sales[selling and tax]
@@ -54,12 +59,13 @@ sequenceDiagram
     participant F as Frappe
     App->>O: Place order for three cups
     O->>F: Check Sales Order create permission
+    O->>F: Reserve request ID or return authorized replay
     O->>P: Quote using server-selected price list
     P->>E: Read customer, items and prices
     P-->>O: Three units at ₹100 each
     O->>E: Build draft, fill defaults and calculate totals
     O->>E: Insert and submit Sales Order
-    O->>F: Add comment and register after-commit callback
+    O->>F: Write comment and outbox row, register callback
     O-->>App: Submitted document
     App->>F: Finish successful write request
     F-->>App: Send realtime event to acting user after commit
@@ -123,10 +129,10 @@ earlier writes. Keep each request focused on a single business operation.
 
 ## Known limits and tests
 
-- **Retries.** Repeating `orders.place` can create another order. There is no durable request key. Repeated delivery can reach the mapper even after full delivery.
-- **Payment integrity.** The invoice lock and reference lookup do not guarantee uniqueness across writers. The adapter checks totals but relies on ERPNext for customer and invoice allocation.
-- **Prices and quantities.** Only the first price candidate is checked. A later pack size may fit. Validate identifiers, unit precision and quantity bounds before float conversion.
-- **History and events.** Timeline comments are editable. Realtime events have no durable retry queue.
+- **Retries.** [Request keys](docs/database.md) coordinate orders and receipts. Only reuse an ID for the original purchase. The service checks remaining delivery quantities under an order lock. Stock reservation remains site-specific.
+- **Payments.** The adapter validates customer, invoice allocations and totals before and after submission. Independent writers and external captures still need reconciliation.
+- **Pricing.** The [menu adapter](engines/frappe_store.py) reads item and price batches. It checks up to 5,000 candidates and selects an eligible pack per item. Only INR stock units are supported.
+- **Events.** Timeline comments are editable. A private notification runs after commit. The durable outbox needs a [worker](engines/outbox.py) with an idempotent consumer.
 
 [Adapter tests](test_engines.py), [workflow tests](test_mock_workflows.py) and
 [service tests](test_platform.py) use mocks. [Source tests](test_source.py) additionally

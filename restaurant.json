@@ -1,0 +1,8 @@
+{
+  "company": "Campus Cafe",
+  "customer": "Walk-in",
+  "price_list": "Retail",
+  "products": [["TEA", "Cup"], ["CAKE", "Slice"], ["SANDWICH", "Each"]],
+  "prices": [["TEA", "Cup", 80, 6], ["TEA", "Cup", 100], ["CAKE", "Slice", 90], ["SANDWICH", "Each", 120]],
+  "cart": {"TEA": 3, "CAKE": 2, "SANDWICH": 1}
+}
