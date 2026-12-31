@@ -1,14 +1,6 @@
 """Trusted server-side calls only. The caller owns the Frappe transaction."""
 import frappe
-from decimal import Decimal
-
-
-def positive(value):
-    # Parse the displayed number without importing binary float noise.
-    amount = Decimal(str(value))
-    if not amount.is_finite() or amount <= 0:
-        raise ValueError("Expected a positive finite quantity or amount")
-    return amount
+from .validation import positive, identifier
 
 
 def draft(kind, **values):

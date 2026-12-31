@@ -1,7 +1,10 @@
-from .core import draft, positive
+from .core import draft, positive, identifier
 
 
 def move(company, item, qty, *, source=None, target=None, rate=None):
+    for value in (company, item, source, target):
+        if value is not None:
+            identifier(value)
     if source == target:
         raise ValueError("Specify at least one warehouse and distinct endpoints")
     # Both endpoints mean transfer. A source alone issues stock, a target alone receives it.
