@@ -1,10 +1,29 @@
 import sys
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
+from contextlib import contextmanager
 from types import SimpleNamespace
 
 site = MagicMock()
-with patch.dict(sys.modules, frappe=site):
+
+
+@contextmanager
+def fake_site():
+    # Restore only frappe. Restoring all of sys.modules reloads Decimal and
+    # application classes imported inside this block on some Python versions.
+    missing = object()
+    old = sys.modules.get("frappe", missing)
+    sys.modules["frappe"] = site
+    try:
+        yield
+    finally:
+        if old is missing:
+            del sys.modules["frappe"]
+        else:
+            sys.modules["frappe"] = old
+
+
+with fake_site():
     from engines import accounting, buying, inventory, manufacturing, selling, pos, tax, core
 
 

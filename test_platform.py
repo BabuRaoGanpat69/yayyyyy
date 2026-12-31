@@ -1,10 +1,9 @@
-import sys
 from types import SimpleNamespace as Row
 from unittest import TestCase
 from unittest.mock import Mock, patch
-from test_engines import Draft, site
+from test_engines import Draft, site, fake_site
 from engines.memory import MemoryRequests
-with patch.dict(sys.modules, frappe=site):
+with fake_site():
     from engines import auth, catalog, pricing, orders, events, transactions, audit, payments
 
 
@@ -13,7 +12,7 @@ class Platform(TestCase):
         site.reset_mock(side_effect=True)
         site.db.exists.return_value = False
         site.session.user = "staff@example.test"
-        self.enterContext(patch.dict(sys.modules, frappe=site))
+        self.enterContext(fake_site())
         self.requests = MemoryRequests()
         for module in (orders, payments):
             self.enterContext(patch.object(module, "store", return_value=self.requests))

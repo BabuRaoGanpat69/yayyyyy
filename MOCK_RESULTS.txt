@@ -45,6 +45,6 @@ test_retry_event (test_storage.Storage.test_retry_event) ... ok
 test_rollback (test_storage.Storage.test_rollback) ... ok
 
 ----------------------------------------------------------------------
-Ran 45 tests in 0.260s
+Ran 45 tests in 0.284s
 
 OK
