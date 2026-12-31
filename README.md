@@ -1,5 +1,26 @@
 # yayyyyy
 
+## New to the project?
+
+**[Start here — how everything works](BEGINNERS.md)**
+
+Price a café order, read the Python one step at a time, then follow a real
+order through delivery, invoicing and payment. Includes diagrams, exercises
+and a map of every engine.
+
+The guide follows the [erp-reliability branch](https://github.com/BabuRaoGanpat69/yayyyyy/tree/erp-reliability).
+This main branch is the earlier implementation. For the runnable demo and
+database changes, use the [Arch and Windows instructions](https://github.com/BabuRaoGanpat69/yayyyyy/blob/erp-reliability/RUN.md).
+
+```sh
+git clone --branch erp-reliability https://github.com/BabuRaoGanpat69/yayyyyy.git
+cd yayyyyy
+```
+
+Run `python demo.py` on Arch or `py -3.14 demo.py` on Windows.
+
+## Earlier implementation on main
+
 15 server-side modules for ERPNext 17.0.0-dev. The eight services below extend
 the seven document adapters. Use only from trusted Frappe backend code.
 
