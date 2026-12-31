@@ -1,5 +1,11 @@
 # yayyyyy
 
+## Run locally
+
+[Arch Linux with Wayland](RUN.md#arch-linux-with-wayland) · [Windows PowerShell](RUN.md#windows-powershell) · [ERPNext and WSL](RUN.md#erpnext)
+
+From the repository root, try `python demo.py` on Arch or `py -3.14 demo.py` on Windows. The offline demo prices the sample café basket without installing Frappe.
+
 15 server-side modules for ERPNext 17.0.0-dev. The eight services below extend
 the seven document adapters. Use only from trusted Frappe backend code.
 
